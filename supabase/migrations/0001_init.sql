@@ -55,6 +55,7 @@ create table public.rounds (
   posted_at timestamptz not null default now()
 );
 create index rounds_board_idx on public.rounds (status, played_on, course_id);
+create index rounds_player_idx on public.rounds (player_id);
 create unique index rounds_photo_hash_idx on public.rounds (photo_hash) where photo_hash is not null;
 
 create table public.staff (
@@ -82,14 +83,11 @@ insert into public.settings (key, value) values
   ('low_score_floor', '64'),
   ('iron_man_daily_cap', '2');
 
--- Public board data: only what the boards show. No emails, no photos.
-create view public.board_rounds with (security_invoker = false) as
-  select r.id, r.player_id, p.display_name, p.member_status = 'confirmed' as member,
-         c.name as course, r.score, r.holes, r.played_on, r.start_hour, r.posted_at
-  from public.rounds r
-  join public.players p on p.id = r.player_id
-  join public.courses c on c.id = r.course_id
-  where r.status = 'posted';
+insert into public.majors (name, starts_on, ends_on, night_only) values
+  ('Frost Delay Invitational', '2027-01-25', '2027-01-31', false),
+  ('Minus Thirty Open', '2027-02-15', '2027-02-21', false),
+  ('Night Owl Classic', '2027-03-15', '2027-03-21', true),
+  ('Tour Championship', '2027-04-05', '2027-04-11', false);
 
 -- Row level security: players see and change only their own data; staff see everything.
 alter table public.players enable row level security;
@@ -102,25 +100,25 @@ alter table public.majors enable row level security;
 
 create function public.is_staff() returns boolean
   language sql stable security definer set search_path = public
-  as $$ select exists (select 1 from public.staff where id = auth.uid()) $$;
+  as $$ select exists (select 1 from public.staff where id = (select auth.uid())) $$;
 
-create policy "players read own" on public.players for select using (id = auth.uid() or public.is_staff());
-create policy "players insert own" on public.players for insert with check (id = auth.uid() and member_status in ('none', 'pending'));
-create policy "players update own" on public.players for update using (id = auth.uid()) with check (id = auth.uid());
-create policy "staff update players" on public.players for update using (public.is_staff());
+create policy "players read own" on public.players for select using (id = (select auth.uid()) or public.is_staff());
+create policy "players insert own" on public.players for insert with check (id = (select auth.uid()) and member_status in ('none', 'pending'));
+create policy "players or staff update" on public.players for update using (id = (select auth.uid()) or public.is_staff());
 
-create policy "rounds read own" on public.rounds for select using (player_id = auth.uid() or public.is_staff());
-create policy "rounds insert own" on public.rounds for insert with check (player_id = auth.uid() and status = 'in_review');
+create policy "rounds read own" on public.rounds for select using (player_id = (select auth.uid()) or public.is_staff());
+create policy "rounds insert own" on public.rounds for insert with check (player_id = (select auth.uid()) and status = 'in_review');
 create policy "staff update rounds" on public.rounds for update using (public.is_staff());
 
 create policy "staff read staff" on public.staff for select using (public.is_staff());
 create policy "staff read audit" on public.audit_log for select using (public.is_staff());
 create policy "anyone reads settings" on public.settings for select using (true);
-create policy "admins change settings" on public.settings for update using (public.is_staff());
+create policy "staff change settings" on public.settings for update using (public.is_staff());
 create policy "anyone reads courses" on public.courses for select using (true);
-create policy "staff change courses" on public.courses for all using (public.is_staff());
+create policy "staff insert courses" on public.courses for insert with check (public.is_staff());
+create policy "staff update courses" on public.courses for update using (public.is_staff());
 create policy "anyone reads majors" on public.majors for select using (true);
-create policy "staff change majors" on public.majors for all using (public.is_staff());
+create policy "staff update majors" on public.majors for update using (public.is_staff());
 
 -- Players can't promote themselves to member; only staff can confirm.
 create function public.guard_member_status() returns trigger
@@ -134,11 +132,22 @@ end $$;
 create trigger players_member_guard before update on public.players
   for each row execute function public.guard_member_status();
 
-grant select on public.board_rounds to anon, authenticated;
+-- Public board data only: no emails, no photos.
+create function public.board_rounds()
+  returns table (id uuid, player_id uuid, display_name text, member boolean, course text, score smallint, holes smallint, played_on date, start_hour smallint, posted_at timestamptz)
+  language sql stable security definer set search_path = public as $$
+  select r.id, r.player_id, p.display_name, p.member_status = 'confirmed', c.name, r.score, r.holes, r.played_on, r.start_hour, r.posted_at
+  from public.rounds r
+  join public.players p on p.id = r.player_id
+  join public.courses c on c.id = r.course_id
+  where r.status = 'posted'
+$$;
+grant execute on function public.board_rounds() to anon, authenticated;
 
 -- Private photo bucket: players upload to their own folder; only they and staff can read.
-insert into storage.buckets (id, name, public) values ('scorecards', 'scorecards', false);
-create policy "upload own scorecards" on storage.objects for insert
-  with check (bucket_id = 'scorecards' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "read own scorecards" on storage.objects for select
-  using (bucket_id = 'scorecards' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_staff()));
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('scorecards', 'scorecards', false, 10485760, array['image/jpeg','image/png','image/webp','image/heic']);
+create policy "upload own scorecards" on storage.objects for insert to authenticated
+  with check (bucket_id = 'scorecards' and (storage.foldername(name))[1] = (select auth.uid())::text);
+create policy "read own scorecards" on storage.objects for select to authenticated
+  using (bucket_id = 'scorecards' and ((storage.foldername(name))[1] = (select auth.uid())::text or public.is_staff()));
