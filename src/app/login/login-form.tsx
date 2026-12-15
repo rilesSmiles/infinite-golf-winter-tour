@@ -1,32 +1,33 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState } from "react";
 import { logIn, type ActionResult } from "@/app/actions/auth";
-import { Button, Field } from "@/components/ui";
+import { FormError, GlassButton, TextLink, TourField } from "@/components/tour";
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(logIn, null);
   return (
-    <form action={action} className="flex flex-1 flex-col gap-4">
+    <form action={action} className="mt-[25px] flex flex-1 flex-col">
       <input type="hidden" name="next" value={next ?? ""} />
-      <Field label="Email" type="email" name="email" autoComplete="email" required />
-      <Field label="Password" type="password" name="password" autoComplete="current-password" required />
-      <Link href="/reset" className="text-[13px] text-rust underline">
-        Forgot your password?
-      </Link>
+      <div className="flex flex-col gap-[14px]">
+        <TourField label="Email" type="email" name="email" autoComplete="email" placeholder="jordan@email.com" required />
+        <TourField label="Password" type="password" name="password" autoComplete="current-password" required />
+      </div>
+      <TextLink href="/reset" className="mt-[25px] self-center">
+        Forgot password?
+      </TextLink>
       {state && !state.ok && (
-        <p role="alert" className="text-[13px] text-rust">
-          {state.error}
-        </p>
+        <div className="mt-4">
+          <FormError>{state.error}</FormError>
+        </div>
       )}
-      <div className="flex-1" />
-      <Button type="submit" disabled={pending}>
-        {pending ? "Logging in…" : "Log in"}
-      </Button>
-      <Link href="/join" className="py-1.5 text-center text-[15px] font-medium text-rust underline">
-        New here? Create a profile
-      </Link>
+      <div className="min-h-10 flex-1" />
+      <GlassButton type="submit" disabled={pending}>
+        {pending ? "Logging in…" : "Post my round!"}
+      </GlassButton>
+      <TextLink href="/join" className="self-center">
+        New here? Make a profile
+      </TextLink>
     </form>
   );
 }

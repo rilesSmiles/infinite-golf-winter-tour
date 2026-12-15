@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Screen, ScreenHeader } from "@/components/ui";
 import { getCourses, todayInRegina } from "@/lib/data";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { RoundForm } from "./round-form";
@@ -13,7 +12,7 @@ async function Form() {
   if (supabaseConfigured) {
     const supabase = await createClient();
     const { data } = await supabase.auth.getClaims();
-    if (!data?.claims) redirect("/join");
+    if (!data?.claims) redirect("/login?next=/post");
   }
   const now = new Date();
   const today = todayInRegina(now);
@@ -22,13 +21,11 @@ async function Form() {
   return <RoundForm courses={courses} today={today} yesterday={yesterday} />;
 }
 
+/** Post a round: photo, details, processing (Figma 10:1501, 10:1543, 10:1583). */
 export default function Post() {
   return (
-    <Screen>
-      <ScreenHeader />
-      <Suspense fallback={<div className="flex-1" />}>
-        <Form />
-      </Suspense>
-    </Screen>
+    <Suspense fallback={<div className="min-h-dvh" />}>
+      <Form />
+    </Suspense>
   );
 }

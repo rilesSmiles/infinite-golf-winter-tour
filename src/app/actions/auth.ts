@@ -79,7 +79,9 @@ export async function logIn(_: unknown, formData: FormData): Promise<ActionResul
     password: String(formData.get("password") ?? ""),
   });
   if (error) return { ok: false, error: "That email and password don't match. Try again or reset your password." };
-  redirect(String(formData.get("next") || "/me"));
+  const next = String(formData.get("next") || "");
+  // Only follow same-site paths, never another site.
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/me");
 }
 
 export async function logOut() {

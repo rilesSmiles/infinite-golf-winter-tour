@@ -1,15 +1,38 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signUp } from "@/app/actions/auth";
-import { Button, Field, Lead, Title } from "@/components/ui";
+import type { BackdropName } from "@/components/backdrop";
+import {
+  Checkbox,
+  FormError,
+  GlassButton,
+  HeadingGap,
+  OptionCard,
+  TextButton,
+  TourField,
+  TourLead,
+  TourScreen,
+  TourTitle,
+  Toggle,
+} from "@/components/tour";
 
 type Style = "name" | "instagram";
+type Step = "name" | "display" | "handle" | "login" | "options";
+
+/** Each step's backdrop, from the matching NEW DESIGN frame. */
+const BACKDROP: Record<Step, BackdropName> = {
+  name: "name",
+  display: "display",
+  handle: "display",
+  login: "login",
+  options: "options",
+};
 
 export function JoinForm() {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState<Step>("name");
+  const [history, setHistory] = useState<Step[]>([]);
   const [style, setStyle] = useState<Style>("name");
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
@@ -18,7 +41,7 @@ export function JoinForm() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [member, setMember] = useState(false);
-  const [showOnBoards, setShowOnBoards] = useState(false);
+  const [showOnBoards, setShowOnBoards] = useState(true);
   const [adult, setAdult] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
   const [error, setError] = useState("");
@@ -27,29 +50,46 @@ export function JoinForm() {
   const router = useRouter();
 
   const cleanHandle = handle.trim().replace(/^@/, "");
-  const preview =
-    style === "name" ? `${first.trim() || "Jordan"} ${(last.trim()[0] || "K").toUpperCase()}.` : `@${cleanHandle || "birdie.szn"}`;
 
-  function next() {
+  function go(to: Step) {
+    setHistory((h) => [...h, step]);
+    setStep(to);
+    window.scrollTo(0, 0);
+  }
+
+  function back() {
     setError("");
-    if (step === 1) {
+    setHistory((h) => {
+      const prev = h[h.length - 1];
+      if (prev) setStep(prev);
+      return h.slice(0, -1);
+    });
+  }
+
+  function next(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (step === "name") {
       if (!first.trim()) return setError("Add your first name.");
-      if (style === "name" && !last.trim()) return setError("Add your last name. Only the first letter shows.");
-      if (style === "instagram" && !cleanHandle) return setError("Add your Instagram handle.");
-      return setStep(2);
+      if (!last.trim()) return setError("Add your last name. Only the first letter shows on the boards.");
+      return go("display");
     }
-    if (step === 2) {
+    if (step === "display") return go(style === "instagram" ? "handle" : "login");
+    if (step === "handle") {
+      if (!/^[A-Za-z0-9._]{1,30}$/.test(cleanHandle)) return setError("Check your Instagram handle.");
+      return go("login");
+    }
+    if (step === "login") {
       if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Check your email address.");
       if (password.length < 8) return setError("Use at least 8 characters for your password.");
       if (password !== confirm) return setError("Those passwords don't match.");
-      return setStep(3);
+      return go("options");
     }
+    submit();
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    if (!showOnBoards) return setError("Tick the box to show your name and scores. The tour is a public leaderboard.");
+  function submit() {
+    if (!showOnBoards) return setError("Tick the first box. The tour is a public leaderboard, so your name and scores need to show.");
     if (!adult) return setError("Confirm you're 18 or older, or that a parent or guardian said yes.");
     startTransition(async () => {
       const res = await signUp({
@@ -64,111 +104,114 @@ export function JoinForm() {
 
   if (checkEmail) {
     return (
-      <div className="flex flex-1 flex-col gap-4">
-        <Title>Check your email</Title>
-        <Lead small>We sent a link to {email}. Open it on this phone to finish setting up your profile, then post your round.</Lead>
-      </div>
+      <TourScreen backdrop="options" headerColor="green">
+        <HeadingGap />
+        <TourTitle>Check your email</TourTitle>
+        <TourLead className="mt-[10px]">
+          We sent a link to {email}. Open it on this phone to finish your profile, then post your round.
+        </TourLead>
+      </TourScreen>
     );
   }
 
-  return (
-    <form onSubmit={submit} className="flex flex-1 flex-col gap-4">
-      <p className="text-[12px] text-muted">Step {step} of 3</p>
+  const button =
+    step === "options" ? (pending ? "Creating your profile…" : "Complete & post your round!") : "Continue";
 
-      {step === 1 && (
-        <>
-          <Title>How should your name show on the boards?</Title>
-          <Lead small>This is how you appear on every board and on the lounge TV.</Lead>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="sr-only">Name style</legend>
-            {(
-              [
-                ["name", "First name and last initial", `Shows as ${style === "name" ? preview : "Jordan K."}`],
-                ["instagram", "Instagram handle", `Shows as ${style === "instagram" ? preview : "@birdie.szn"}`],
-              ] as const
-            ).map(([value, label, sub]) => (
-              <label
-                key={value}
-                className={`flex cursor-pointer flex-col gap-1 rounded-[14px] border p-3 ${style === value ? "border-fairway border-[1.5px] bg-white" : "border-line bg-paper"}`}
-              >
-                <input type="radio" name="style" value={value} checked={style === value} onChange={() => setStyle(value)} className="sr-only" />
-                <span className="text-[14px] font-medium text-forest">{label}</span>
-                <span className="text-[12px] text-muted">{sub}</span>
-              </label>
-            ))}
-          </fieldset>
-          <Field label="First name" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" />
-          {style === "name" ? (
-            <Field label="Last name" hint="Only the first letter shows." value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" />
-          ) : (
-            <Field label="Instagram handle" value={handle} onChange={(e) => setHandle(e.target.value)} placeholder="@" autoCapitalize="none" />
+  return (
+    <TourScreen backdrop={BACKDROP[step]} headerColor={step === "options" ? "green" : "orange"}>
+      <form onSubmit={next} className="flex flex-1 flex-col" noValidate>
+        <HeadingGap />
+
+        {step === "name" && (
+          <div className="flex flex-col">
+            <TourTitle>Tell us a bit about yourself</TourTitle>
+            <div className="mt-9 flex flex-col gap-[14px]">
+              <TourField label="First name" value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" placeholder="Jordan" />
+              <TourField label="Last name" value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" placeholder="Kowalski" />
+            </div>
+            <div className="mt-6">
+              <Toggle checked={member} onChange={setMember}>
+                I&apos;m an Infinite Golf member
+              </Toggle>
+            </div>
+          </div>
+        )}
+
+        {step === "display" && (
+          <div className="flex flex-col gap-[23px]">
+            <div className="flex flex-col gap-[10px]">
+              <TourTitle>How should your name show on the boards?</TourTitle>
+              <TourLead className="max-w-[278px]">This is how you appear on every board and on the lounge TV.</TourLead>
+            </div>
+            <fieldset className="flex flex-col gap-[9px]">
+              <legend className="sr-only">Name style</legend>
+              <OptionCard name="style" value="name" selected={style === "name"} onChange={() => setStyle("name")}>
+                First name and last initial
+              </OptionCard>
+              <OptionCard name="style" value="instagram" selected={style === "instagram"} onChange={() => setStyle("instagram")}>
+                Instagram handle
+              </OptionCard>
+            </fieldset>
+          </div>
+        )}
+
+        {step === "handle" && (
+          <div className="flex flex-col gap-[23px]">
+            <TourTitle>Ok! What&apos;s your handle?</TourTitle>
+            <TourField
+              label="Instagram handle"
+              value={handle}
+              onChange={(e) => setHandle(e.target.value)}
+              placeholder="@birdie.szn"
+              autoCapitalize="none"
+              autoCorrect="off"
+            />
+          </div>
+        )}
+
+        {step === "login" && (
+          <div className="flex flex-col gap-[25px]">
+            <div className="flex flex-col gap-[5px]">
+              <TourTitle className="leading-[1.15]">Create your login</TourTitle>
+              <TourLead>Log in next time to add rounds.</TourLead>
+            </div>
+            <div className="flex flex-col gap-[14px]">
+              <TourField label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="jordan@email.com" />
+              <TourField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+              <TourField label="Confirm password" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
+            </div>
+          </div>
+        )}
+
+        {step === "options" && (
+          <div className="flex flex-col gap-[25px]">
+            <TourTitle>A few quick choices</TourTitle>
+            <Checkbox checked={showOnBoards} onChange={setShowOnBoards}>
+              Show my name and scores on the Winter Tour leaderboards and the lounge TV. (Required)
+            </Checkbox>
+            <Checkbox checked={adult} onChange={setAdult}>
+              I&apos;m 18 or older, or a parent or guardian has said yes. (Required)
+            </Checkbox>
+            <Checkbox checked={newsletter} onChange={setNewsletter}>
+              Send me Infinite Golf news and offers by email. (Optional)
+            </Checkbox>
+          </div>
+        )}
+
+        {error && <div className="mt-5"><FormError>{error}</FormError></div>}
+
+        <div className="min-h-10 flex-1" />
+        <GlassButton type="submit" disabled={pending}>
+          {button}
+        </GlassButton>
+        <div className="flex h-[32px] items-center justify-center">
+          {history.length > 0 && (
+            <TextButton type="button" onClick={back} className="text-[14px]">
+              Back
+            </TextButton>
           )}
-        </>
-      )}
-
-      {step === 2 && (
-        <>
-          <Title>Create your login</Title>
-          <Lead small>Log in next time to add rounds or change a score.</Lead>
-          <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-          <Field label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-          <Field label="Confirm password" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
-        </>
-      )}
-
-      {step === 3 && (
-        <>
-          <Title>A few quick choices</Title>
-          <label className="flex items-center justify-between gap-3 text-[14px] text-forest">
-            I&apos;m an Infinite Golf member
-            <input type="checkbox" role="switch" checked={member} onChange={(e) => setMember(e.target.checked)} className="h-6 w-11 accent-fairway" />
-          </label>
-          <p className="text-[12px] leading-[1.5] text-muted">
-            Staff confirm memberships. Once confirmed, your rounds count on the Members&apos; Cup and a member badge shows next to your name.
-          </p>
-          <Check checked={showOnBoards} onChange={setShowOnBoards}>
-            Show my name and scores on the Winter Tour leaderboards and the lounge TV. (Required)
-          </Check>
-          <Check checked={adult} onChange={setAdult}>
-            I&apos;m 18 or older, or a parent or guardian has said yes. (Required)
-          </Check>
-          <Check checked={newsletter} onChange={setNewsletter}>
-            Send me Infinite Golf news and offers by email. (Optional)
-          </Check>
-        </>
-      )}
-
-      {error && (
-        <p role="alert" className="text-[13px] text-rust">
-          {error}
-        </p>
-      )}
-      <div className="flex-1" />
-      {step < 3 ? (
-        <Button type="button" onClick={next}>
-          Continue
-        </Button>
-      ) : (
-        <Button type="submit" disabled={pending}>{pending ? "Creating your profile…" : "Create profile and post a round"}</Button>
-      )}
-      {step > 1 ? (
-        <button type="button" onClick={() => setStep(step - 1)} className="py-1.5 text-[15px] font-medium text-rust underline">
-          Back
-        </button>
-      ) : (
-        <Link href="/login" className="py-1.5 text-center text-[15px] font-medium text-rust underline">
-          Already have a profile? Log in
-        </Link>
-      )}
-    </form>
-  );
-}
-
-function Check({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
-  return (
-    <label className="flex items-start gap-2.5 text-[13px] leading-[1.5] text-forest">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-fairway" />
-      <span>{children}</span>
-    </label>
+        </div>
+      </form>
+    </TourScreen>
   );
 }

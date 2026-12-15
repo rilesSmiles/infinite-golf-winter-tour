@@ -1,28 +1,33 @@
-import { Suspense } from "react";
-import { BoardSkeleton, LiveBoard } from "@/components/live-board";
-import { ButtonLink, Eyebrow, Lead, Screen, ScreenHeader, Title } from "@/components/ui";
+import Image from "next/image";
+import { SolidButtonLink, TourScreen } from "@/components/tour";
 
+/** Opening Screen (Figma 9:1070). */
 export default function Home() {
   return (
-    <Screen>
-      <ScreenHeader />
-      <Eyebrow>Winter Tour 2027</Eyebrow>
-      <Title>Post your round and see where you stand</Title>
-      <Lead>Four boards run all season. One round can count on more than one board.</Lead>
-      <section className="flex flex-col gap-2 rounded-[16px] border border-line bg-paper p-4">
-        <h2 className="text-[12px] font-medium tracking-[0.72px] text-muted uppercase">Tour standings · this month</h2>
-        <Suspense fallback={<BoardSkeleton rows={3} />}>
-          <LiveBoard board="tour" limit={3} />
-        </Suspense>
-      </section>
-      <div className="flex-1" />
-      <ButtonLink href="/post">Post a round</ButtonLink>
-      <ButtonLink href="/boards/tour" variant="secondary">
-        See the leaderboards
-      </ButtonLink>
-      <ButtonLink href="/login" variant="link">
-        Log in to my profile
-      </ButtonLink>
-    </Screen>
+    <TourScreen backdrop="opening" showHeader={false}>
+      <div className="flex flex-1 flex-col items-center justify-between gap-[clamp(40px,10dvh,144px)] pt-[34px]">
+        <div className="flex flex-col items-center">
+          <Image src="/brand/logo-mark.svg" alt="" width={62} height={67} priority unoptimized />
+          <h1 className="mt-2 text-center whitespace-nowrap">
+            <span className="block font-script text-[76px] leading-[1.15] text-[#ff7900]">Winter Tour</span>
+            <span className="-mt-1 block font-heading text-[94px] leading-[0.62] tracking-[0.94px] text-[#ff7900]/57">2027</span>
+          </h1>
+        </div>
+
+        <div className="flex w-full flex-col items-center gap-6">
+          <SolidButtonLink href="/join" className="bg-[#ff7900] text-cream">
+            Sign up for the Tour
+          </SolidButtonLink>
+          <div className="flex w-full flex-col items-center gap-[5px]">
+            <p className="text-[14px] font-medium tracking-[0.84px] text-cream uppercase">Already have an account?</p>
+            <SolidButtonLink href="/login" className="border border-cream/30 bg-cream/20 text-cream">
+              Log in
+            </SolidButtonLink>
+          </div>
+        </div>
+
+        <Image src="/brand/infinite-golf-wordmark.svg" alt="Infinite Golf" width={213} height={89} unoptimized />
+      </div>
+    </TourScreen>
   );
 }

@@ -2,7 +2,7 @@
 
 /* Brand fonts. Zodiak and Satoshi are Fontshare fonts; TangoSans files come from the
    Infinite Golf Framer site for now (self-host before launch). */
-@import url("https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=zodiak@900&display=swap");
+/* Satoshi and Zodiak load from Fontshare via a <link> in layout.tsx. */
 
 @font-face {
   font-family: "TangoSans";
@@ -19,6 +19,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Callheart";
+  src: url("https://framerusercontent.com/assets/95sWnKMm6olVCvmlK9xphlKEV0U.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Colours from the Winter Tour user flow (Figma, Draft 1). */
 @theme {
   --color-forest: #16300f;
@@ -31,6 +39,7 @@
   --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "TangoSans", "Satoshi", ui-sans-serif, sans-serif;
   --font-title: "Zodiak", Georgia, serif;
+  --font-script: "Callheart", "Brush Script MT", cursive;
 }
 
 html,
