@@ -1,0 +1,4 @@
+-- Applied to the live project on Dec 15, 2026. See the Supabase migration history for the exact text.
+-- Creates the player profile from sign-up details (auth.users raw_user_meta_data, tour_signup = 'true'),
+-- and stops players changing their own membership or newsletter choice after sign-up.
+-- Course placeholders seeded: January/February/March course of the month, Tour Championship course.
