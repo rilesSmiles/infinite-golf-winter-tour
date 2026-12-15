@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { signUp } from "@/app/actions/auth";
 import { Button, Field, Lead, Title } from "@/components/ui";
 
 type Style = "name" | "instagram";
@@ -20,6 +22,9 @@ export function JoinForm() {
   const [adult, setAdult] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
   const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+  const [checkEmail, setCheckEmail] = useState(false);
+  const router = useRouter();
 
   const cleanHandle = handle.trim().replace(/^@/, "");
   const preview =
@@ -46,8 +51,24 @@ export function JoinForm() {
     setError("");
     if (!showOnBoards) return setError("Tick the box to show your name and scores. The tour is a public leaderboard.");
     if (!adult) return setError("Confirm you're 18 or older, or that a parent or guardian said yes.");
-    // Saved through Supabase Auth once the database is connected (Build 1, step 4).
-    setError("Sign-up isn't connected yet. This is a preview of the screens.");
+    startTransition(async () => {
+      const res = await signUp({
+        style, firstName: first, lastName: last, handle, email, password,
+        member, showOnBoards, ageConfirmed: adult, newsletter,
+      });
+      if (!res.ok) return setError(res.error);
+      if (res.checkEmail) return setCheckEmail(true);
+      router.push("/post");
+    });
+  }
+
+  if (checkEmail) {
+    return (
+      <div className="flex flex-1 flex-col gap-4">
+        <Title>Check your email</Title>
+        <Lead small>We sent a link to {email}. Open it on this phone to finish setting up your profile, then post your round.</Lead>
+      </div>
+    );
   }
 
   return (
@@ -128,7 +149,7 @@ export function JoinForm() {
           Continue
         </Button>
       ) : (
-        <Button type="submit">Create profile and post a round</Button>
+        <Button type="submit" disabled={pending}>{pending ? "Creating your profile…" : "Create profile and post a round"}</Button>
       )}
       {step > 1 ? (
         <button type="button" onClick={() => setStep(step - 1)} className="py-1.5 text-[15px] font-medium text-rust underline">

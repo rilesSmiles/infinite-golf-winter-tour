@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { MemberBadge } from "@/components/ui";
-import { getStandings } from "@/lib/data";
+import { getAllStandings } from "@/lib/data";
 import { BOARDS } from "@/lib/tour";
 import { Rotator } from "./rotator";
 
@@ -16,7 +16,7 @@ const SUBTITLES: Record<string, string> = {
 
 async function Boards() {
   await connection();
-  const all = await Promise.all(BOARDS.map((b) => getStandings(b.id)));
+  const all = await getAllStandings(BOARDS.map((b) => b.id));
   return (
     <Rotator titles={BOARDS.map((b) => b.title)}>
       {BOARDS.map((b, n) => (

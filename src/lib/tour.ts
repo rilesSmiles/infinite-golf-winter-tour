@@ -120,7 +120,13 @@ export function boardsForRound(r: Round, player: Player): BoardId[] {
  * - The Iron Man: most rounds (9 or 18 holes), capped per player per day; ties go to whoever reached the count first.
  * `month` limits Tour standings and the Members' Cup to that month's course.
  */
-export function rankBoard(board: BoardId, rounds: Round[], players: Player[], month: string): Standing[] {
+export function rankBoard(
+  board: BoardId,
+  rounds: Round[],
+  players: Player[],
+  month: string,
+  courseOfMonth: Record<string, string> = COURSE_OF_THE_MONTH,
+): Standing[] {
   const byId = new Map(players.map((p) => [p.id, p]));
   const live = rounds.filter((r) => r.status === "posted" && byId.has(r.playerId));
 
@@ -143,7 +149,7 @@ export function rankBoard(board: BoardId, rounds: Round[], players: Player[], mo
     );
   }
 
-  const course = COURSE_OF_THE_MONTH[month];
+  const course = courseOfMonth[month];
   const eligible = live.filter((r) => {
     if (r.holes !== 18) return false;
     const p = byId.get(r.playerId)!;

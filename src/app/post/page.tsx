@@ -1,20 +1,24 @@
 import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Screen, ScreenHeader } from "@/components/ui";
-import { currentMonth, todayInRegina } from "@/lib/data";
-import { COURSE_OF_THE_MONTH } from "@/lib/tour";
+import { getCourses, todayInRegina } from "@/lib/data";
+import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { RoundForm } from "./round-form";
 
 export const metadata = { title: "Post a round | Winter Tour 2027" };
 
 async function Form() {
   await connection();
+  if (supabaseConfigured) {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getClaims();
+    if (!data?.claims) redirect("/join");
+  }
   const now = new Date();
   const today = todayInRegina(now);
   const yesterday = todayInRegina(new Date(now.getTime() - 864e5));
-  const featured = COURSE_OF_THE_MONTH[currentMonth(now)];
-  // Course of the month first; the full GSPro course list is added with the database.
-  const courses = [featured, "Another course"].filter(Boolean);
+  const { courses } = await getCourses();
   return <RoundForm courses={courses} today={today} yesterday={yesterday} />;
 }
 

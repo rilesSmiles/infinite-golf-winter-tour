@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { submitRound } from "@/app/actions/rounds";
 import { Button, Lead, Note, Title } from "@/components/ui";
 
 const hourLabel = (h: number) => {
@@ -9,20 +10,38 @@ const hourLabel = (h: number) => {
   return `${twelve}:00 ${suffix}`;
 };
 
-export function RoundForm({ courses, today, yesterday }: { courses: string[]; today: string; yesterday: string }) {
+/** Shrinks a phone photo to at most 1600 px so it uploads quickly on bay Wi-Fi. */
+async function shrink(file: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    return blob ? new File([blob], "scorecard.jpg", { type: "image/jpeg" }) : file;
+  } catch {
+    return file;
+  }
+}
+
+export function RoundForm({ courses, today, yesterday }: { courses: { id: number; name: string }[]; today: string; yesterday: string }) {
+  const [pending, startTransition] = useTransition();
   const [step, setStep] = useState<1 | 2>(1);
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
-  const [course, setCourse] = useState(courses[0] ?? "");
+  const [course, setCourse] = useState(String(courses[0]?.id ?? ""));
   const [score, setScore] = useState("");
   const [holes, setHoles] = useState<9 | 18>(18);
   const [day, setDay] = useState(today);
   const [hour, setHour] = useState<string>("");
   const [error, setError] = useState("");
 
-  function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const original = e.target.files?.[0];
+    if (!original) return;
+    const file = await shrink(original);
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
     setStep(2);
@@ -36,8 +55,17 @@ export function RoundForm({ courses, today, yesterday }: { courses: string[]; to
     if (!Number.isInteger(n) || n < lo || n > hi) return setError(`Enter your total score for ${holes} holes.`);
     if (hour === "") return setError("Pick the time you booked.");
     if (!photo) return setError("Add a photo of your scorecard.");
-    // Sent to the scorecard agent once the database and AI are connected (Build 2).
-    setError("Posting isn't connected yet. This is a preview of the screens.");
+    const fd = new FormData();
+    fd.set("photo", photo);
+    fd.set("courseId", course);
+    fd.set("score", String(n));
+    fd.set("holes", String(holes));
+    fd.set("playedOn", day);
+    fd.set("startHour", hour);
+    startTransition(async () => {
+      const res = await submitRound(fd);
+      if (res && !res.ok) setError(res.error);
+    });
   }
 
   if (step === 1) {
@@ -81,7 +109,9 @@ export function RoundForm({ courses, today, yesterday }: { courses: string[]; to
         Course
         <select value={course} onChange={(e) => setCourse(e.target.value)} className={select}>
           {courses.map((c) => (
-            <option key={c}>{c}</option>
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
           ))}
         </select>
       </label>
@@ -129,7 +159,7 @@ export function RoundForm({ courses, today, yesterday }: { courses: string[]; to
         </p>
       )}
       <div className="flex-1" />
-      <Button type="submit">Submit round</Button>
+      <Button type="submit" disabled={pending}>{pending ? "Sending your round…" : "Submit round"}</Button>
       <button type="button" onClick={() => setStep(1)} className="py-1.5 text-[15px] font-medium text-rust underline">
         Use a different photo
       </button>
