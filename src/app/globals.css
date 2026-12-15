@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Brand fonts. Zodiak and Satoshi are Fontshare fonts; TangoSans files come from the
+   Infinite Golf Framer site for now (self-host before launch). */
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=zodiak@900&display=swap");
+
+@font-face {
+  font-family: "TangoSans";
+  src: url("https://framerusercontent.com/assets/lM6pPGchjkq9VswchLzjeHPx7Y0.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "TangoSans";
+  src: url("https://framerusercontent.com/assets/vqbzAUjq7CofD8kvfCGCRoGfQw.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Colours from the Winter Tour user flow (Figma, Draft 1). */
+@theme {
+  --color-forest: #16300f;
+  --color-fairway: #234710;
+  --color-cream: #faf2d5;
+  --color-paper: #fcf5e6;
+  --color-line: #e2d5b5;
+  --color-rust: #c46f22;
+  --color-muted: #5b6650;
+  --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "TangoSans", "Satoshi", ui-sans-serif, sans-serif;
+  --font-title: "Zodiak", Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-forest);
+  font-family: var(--font-sans);
 }
