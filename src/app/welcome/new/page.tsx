@@ -1,7 +1,6 @@
-import { WelcomeScreen } from "../welcome-screen";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "You're in! | Winter Tour 2027" };
-
-export default function YoureIn() {
-  return <WelcomeScreen title={<>You&rsquo;re in!</>} lead="What will you get up to first?" done />;
+/** "You're in!" was retired (Riles, Dec 16). The confirm-email link still points here, so send people home. */
+export default function WelcomeNew() {
+  redirect("/home");
 }

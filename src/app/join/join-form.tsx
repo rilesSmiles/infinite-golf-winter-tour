@@ -98,7 +98,7 @@ export function JoinForm() {
       });
       if (!res.ok) return setError(res.error);
       if (res.checkEmail) return setCheckEmail(true);
-      router.push("/welcome/new");
+      router.push("/home");
     });
   }
 
