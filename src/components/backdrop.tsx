@@ -1,6 +1,7 @@
 "use client";
 
 import { ShaderEffect } from "@figma/expressive-components";
+import { useEffect, useState } from "react";
 import { manifest, render, setup } from "@/lib/custom-effects/pattern-refraction";
 
 /** Background gradients and shader settings for each screen in the NEW DESIGN frame. */
@@ -58,9 +59,36 @@ export const BACKDROPS = {
 
 export type BackdropName = keyof typeof BACKDROPS;
 
-/** Full-screen gradient with the Figma "Pattern refraction" shader on top. Falls back to the plain gradient where WebGPU / HTML-in-Canvas isn't available. */
+/** Backdrops that have a baked texture image (rendered from the Figma frames) for phones. Flat colours don't need one. */
+const TEXTURE: Partial<Record<BackdropName, string>> = {
+  opening: "/brand/bg/opening.jpg",
+  name: "/brand/bg/name.jpg",
+  display: "/brand/bg/display.jpg",
+  login: "/brand/bg/login.jpg",
+  options: "/brand/bg/options.jpg",
+  cream: "/brand/bg/cream.jpg",
+  confirm: "/brand/bg/confirm.jpg",
+};
+
+/** Live shader needs WebGPU plus Chrome's HTML-in-Canvas. Phones (Safari, most Android) don't have it yet. */
+function useLiveShader() {
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    const gpu = (navigator as Navigator & { gpu?: unknown }).gpu;
+    const Queue = (globalThis as { GPUQueue?: { prototype: object } }).GPUQueue;
+    setLive(Boolean(gpu && Queue && "copyElementImageToTexture" in Queue.prototype));
+  }, []);
+  return live;
+}
+
+/**
+ * Full-screen gradient with the Figma "Pattern refraction" shader on top.
+ * Where the live shader can't run, a texture image exported from the same Figma frame shows instead.
+ */
 export function Backdrop({ name }: { name: BackdropName }) {
   const b = BACKDROPS[name];
+  const live = useLiveShader();
+  const texture = TEXTURE[name];
   const shaders = [
     {
       setup,
@@ -74,11 +102,16 @@ export function Backdrop({ name }: { name: BackdropName }) {
       },
     },
   ];
+  const still = texture ? `url(${texture}) center / cover no-repeat, ${b.gradient}` : b.gradient;
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0" style={{ background: "base" in b ? b.base : b.gradient }}>
-      <ShaderEffect className="h-full w-full" shaders={shaders}>
-        <div className="h-lvh w-full" style={{ background: b.gradient }} />
-      </ShaderEffect>
+    <div aria-hidden className="pointer-events-none fixed inset-0" style={{ background: live && "base" in b ? b.base : still }}>
+      {live ? (
+        <ShaderEffect className="h-full w-full" shaders={shaders}>
+          <div className="h-lvh w-full" style={{ background: b.gradient }} />
+        </ShaderEffect>
+      ) : (
+        <div className="h-lvh w-full" style={{ background: still }} />
+      )}
     </div>
   );
 }
