@@ -8,7 +8,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/login">["searc
   const { next, link } = await searchParams;
   return (
     <LoginForm
-      next={typeof next === "string" ? next : "/welcome"}
+      next={typeof next === "string" ? next : "/home"}
       notice={link === "expired" ? "That email link has expired or was already used. Log in below, or reset your password." : undefined}
     />
   );
@@ -20,7 +20,7 @@ export default function Login({ searchParams }: PageProps<"/login">) {
     <TourScreen backdrop="login">
       <HeadingGap />
       <TourTitle className="leading-[1.15]">Welcome back!</TourTitle>
-      <Suspense fallback={<LoginForm next="/welcome" />}>
+      <Suspense fallback={<LoginForm next="/home" />}>
         <Form searchParams={searchParams} />
       </Suspense>
     </TourScreen>
