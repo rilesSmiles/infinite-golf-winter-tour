@@ -101,13 +101,15 @@ export type Standing = {
   player: Player;
   value: number; // best score, or rounds posted
   member: boolean;
+  /** The counting round (score boards) or the latest counted round (The Iron Man). */
+  round: { playedOn: string; startHour: number; score: number };
 };
 
 // Which boards a single round counts on. Used on the "Round posted" screen.
-export function boardsForRound(r: Round, player: Player): BoardId[] {
+export function boardsForRound(r: Round, player: Player, courseOfMonth: Record<string, string> = COURSE_OF_THE_MONTH): BoardId[] {
   const boards: BoardId[] = ["iron-man"];
   if (r.holes !== 18) return boards;
-  const onCourseOfMonth = COURSE_OF_THE_MONTH[monthOf(r.playedOn)] === r.course;
+  const onCourseOfMonth = courseOfMonth[monthOf(r.playedOn)] === r.course;
   if (onCourseOfMonth) boards.unshift("tour");
   if (isNightOwl(r)) boards.push("night-owl");
   if (onCourseOfMonth && player.memberStatus === "confirmed") boards.push("members-cup");
@@ -131,21 +133,22 @@ export function rankBoard(
   const live = rounds.filter((r) => r.status === "posted" && byId.has(r.playerId));
 
   if (board === "iron-man") {
-    const counts = new Map<string, { n: number; last: string; perDay: Map<string, number> }>();
+    const counts = new Map<string, { n: number; last: string; latest: Round; perDay: Map<string, number> }>();
     for (const r of [...live].sort((a, b) => a.postedAt.localeCompare(b.postedAt))) {
-      const c = counts.get(r.playerId) ?? { n: 0, last: r.postedAt, perDay: new Map() };
+      const c = counts.get(r.playerId) ?? { n: 0, last: r.postedAt, latest: r, perDay: new Map() };
       const today = c.perDay.get(r.playedOn) ?? 0;
       if (today < TOUR.ironManDailyCap) {
         c.perDay.set(r.playedOn, today + 1);
         c.n += 1;
         c.last = r.postedAt;
+        c.latest = r;
       }
       counts.set(r.playerId, c);
     }
     return withRanks(
       [...counts.entries()]
         .sort(([, a], [, b]) => b.n - a.n || a.last.localeCompare(b.last))
-        .map(([id, c]) => ({ player: byId.get(id)!, value: c.n })),
+        .map(([id, c]) => ({ player: byId.get(id)!, value: c.n, round: c.latest })),
     );
   }
 
@@ -167,15 +170,31 @@ export function rankBoard(
   return withRanks(
     [...best.values()]
       .sort((a, b) => a.score - b.score || a.postedAt.localeCompare(b.postedAt))
-      .map((r) => ({ player: byId.get(r.playerId)!, value: r.score })),
+      .map((r) => ({ player: byId.get(r.playerId)!, value: r.score, round: r })),
   );
 }
 
-function withRanks(rows: { player: Player; value: number }[]): Standing[] {
+function withRanks(rows: { player: Player; value: number; round: Round }[]): Standing[] {
   return rows.map((row, i) => ({
     rank: i + 1,
     player: row.player,
     value: row.value,
     member: row.player.memberStatus === "confirmed",
+    round: { playedOn: row.round.playedOn, startHour: row.round.startHour, score: row.round.score },
   }));
 }
+
+/** 19 to "7 PM". */
+export const hourShort = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? "AM" : "PM"}`;
+
+/** "2027-01-23" to "Jan 23". */
+export const dateShort = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** "2027-01-23" to "Sat, Jan 23". */
+export const dateWithDay = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+
+/** "2027-01" to "January". */
+export const monthName = (month: string) =>
+  new Date(`${month}-15T12:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });

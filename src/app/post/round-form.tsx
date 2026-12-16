@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { submitRound } from "@/app/actions/rounds";
 import { FormError, HeadingGap, TextButton, TourLead, TourScreen, TourSelect, TourTitle } from "@/components/tour";
+import { PillButton } from "@/components/app";
+import { NavBar } from "@/components/nav-bar";
 import { ProcessingView } from "./processing-view";
 
 const hourLabel = (h: number) => {
@@ -50,6 +52,8 @@ export function RoundForm({ courses, today, yesterday }: { courses: { id: number
     const file = await shrink(original);
     setPhoto(file);
     setPreview(URL.createObjectURL(file));
+    setStep("details");
+    window.scrollTo(0, 0);
   }
 
   function toDetails() {
@@ -117,10 +121,13 @@ export function RoundForm({ courses, today, yesterday }: { courses: { id: number
           </label>
         </div>
         {error && <div className="mt-4"><FormError>{error}</FormError></div>}
-        <div className="min-h-10 flex-1" />
-        <TextButton tone="light" type="button" onClick={toDetails} className="self-end">
-          Next &rarr;
-        </TextButton>
+        {photo && (
+          <TextButton tone="light" type="button" onClick={toDetails} className="mt-3 self-end">
+            Next &rarr;
+          </TextButton>
+        )}
+        <div aria-hidden className="h-[110px] shrink-0" />
+        <NavBar active="post" />
       </TourScreen>
     );
   }
@@ -128,7 +135,10 @@ export function RoundForm({ courses, today, yesterday }: { courses: { id: number
   return (
     <TourScreen backdrop="cream">
       <form onSubmit={submit} className="flex flex-1 flex-col" noValidate>
-        <HeadingGap size="md" />
+        <button type="button" onClick={() => setStep("photo")} className="mt-[21px] self-start py-[6px] text-[14px] font-medium text-orange">
+          &larr; Back
+        </button>
+        <div aria-hidden className="h-[clamp(12px,2.5dvh,20px)] shrink-0" />
         <TourTitle tone="light">
           Tell us alllll
           <br />
@@ -174,15 +184,10 @@ export function RoundForm({ courses, today, yesterday }: { courses: { id: number
           <TourLead tone="light" className="mt-3 text-[13px]">9-hole rounds count on The Iron Man. The other boards rank 18-hole rounds.</TourLead>
         )}
         {error && <div className="mt-4"><FormError>{error}</FormError></div>}
-        <div className="min-h-10 flex-1" />
-        <div className="flex items-center justify-between">
-          <TextButton tone="light" type="button" onClick={() => setStep("photo")}>
-            &larr; Photo
-          </TextButton>
-          <TextButton tone="light" type="submit">
-            Next &rarr;
-          </TextButton>
-        </div>
+        <div className="min-h-[38px] flex-1" />
+        <PillButton variant="green" type="submit">
+          Done
+        </PillButton>
       </form>
     </TourScreen>
   );

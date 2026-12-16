@@ -15,7 +15,13 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  // Logged-in players skip the opening screen and land on their home page.
+  if (data?.claims && request.nextUrl.pathname === "/") {
+    const home = NextResponse.redirect(new URL("/home", request.url));
+    response.cookies.getAll().forEach((c) => home.cookies.set(c));
+    return home;
+  }
   return response;
 }
 

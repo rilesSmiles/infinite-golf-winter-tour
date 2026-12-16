@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { NavBar } from "@/components/nav-bar";
 import { HeadingGap, TourLead, TourScreen, TourTitle } from "@/components/tour";
 
 export type CheckState = "done" | "waiting";
@@ -69,6 +70,8 @@ export function ProcessingView({
       {children}
       <div className="min-h-10 flex-1" />
       {footer && <div className="flex justify-end">{footer}</div>}
+      <div aria-hidden className="h-[110px] shrink-0" />
+      <NavBar active="post" />
     </TourScreen>
   );
 }

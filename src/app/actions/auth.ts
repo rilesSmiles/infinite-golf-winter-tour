@@ -71,6 +71,13 @@ async function addToNewsletterSheet(firstName: string, email: string, instagram:
   }
 }
 
+export async function resendConfirmation(email: string): Promise<ActionResult> {
+  if (!supabaseConfigured) return { ok: false, error: "Sign-up isn't connected yet." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
 export async function logIn(_: unknown, formData: FormData): Promise<ActionResult> {
   if (!supabaseConfigured) return { ok: false, error: "Login isn't connected yet. This is a preview of the screens." };
   const supabase = await createClient();
@@ -81,7 +88,7 @@ export async function logIn(_: unknown, formData: FormData): Promise<ActionResul
   if (error) return { ok: false, error: "That email and password don't match. Try again or reset your password." };
   const next = String(formData.get("next") || "");
   // Only follow same-site paths, never another site.
-  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/me");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/welcome");
 }
 
 export async function logOut() {

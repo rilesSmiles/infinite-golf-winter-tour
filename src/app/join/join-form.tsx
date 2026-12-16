@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { signUp } from "@/app/actions/auth";
+import { resendConfirmation, signUp } from "@/app/actions/auth";
 import type { BackdropName } from "@/components/backdrop";
 import {
   Checkbox,
@@ -98,27 +98,17 @@ export function JoinForm() {
       });
       if (!res.ok) return setError(res.error);
       if (res.checkEmail) return setCheckEmail(true);
-      router.push("/post");
+      router.push("/welcome/new");
     });
   }
 
-  if (checkEmail) {
-    return (
-      <TourScreen backdrop="options" headerColor="green">
-        <HeadingGap />
-        <TourTitle>Check your email</TourTitle>
-        <TourLead className="mt-[10px]">
-          We sent a link to {email}. Open it on this phone to finish your profile, then post your round.
-        </TourLead>
-      </TourScreen>
-    );
-  }
+  if (checkEmail) return <ConfirmEmail email={email} />;
 
   const button =
     step === "options" ? (pending ? "Creating your profile…" : "Complete & post your round!") : "Continue";
 
   return (
-    <TourScreen backdrop={BACKDROP[step]} headerColor={step === "options" ? "green" : "orange"}>
+    <TourScreen backdrop={BACKDROP[step]} headerColor={step === "options" ? "green" : "orange"} progress={step}>
       <form onSubmit={next} className="flex flex-1 flex-col" noValidate>
         <HeadingGap />
 
@@ -212,6 +202,50 @@ export function JoinForm() {
           )}
         </div>
       </form>
+    </TourScreen>
+  );
+}
+
+/** "Confirm your email address" (Figma 16:755). */
+function ConfirmEmail({ email }: { email: string }) {
+  const [sent, setSent] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const router = useRouter();
+  async function resend() {
+    setSent("sending");
+    const res = await resendConfirmation(email);
+    setSent(res.ok ? "sent" : "error");
+  }
+  return (
+    <TourScreen backdrop="confirm" headerColor="green" progress="confirm">
+      <HeadingGap />
+      <div className="flex flex-col gap-[25px]">
+        <TourTitle>Confirm your email address</TourTitle>
+        <TourLead className="text-[14px] leading-[1.4]">
+          Check your inbox and click the link to confirm your email address and finish setting up your account.
+          <br />
+          <br />
+          It may take a couple minutes, and remember to check your spam folder just in case!
+        </TourLead>
+        <p className="py-[6px] text-[15px] font-medium text-cream" role="status">
+          {sent === "sent" ? (
+            <>New link sent to {email}.</>
+          ) : sent === "error" ? (
+            <>That didn&apos;t send. Wait a minute, then try again.</>
+          ) : (
+            <>
+              Don&apos;t see anything?{" "}
+              <button type="button" onClick={resend} disabled={sent === "sending"} className="underline underline-offset-2">
+                {sent === "sending" ? "Sending…" : "Send another link."}
+              </button>
+            </>
+          )}
+        </p>
+      </div>
+      <div className="min-h-10 flex-1" />
+      <GlassButton type="button" onClick={() => router.push("/post")}>
+        Complete &amp; post your round!
+      </GlassButton>
+      <div className="h-[32px]" />
     </TourScreen>
   );
 }

@@ -36,6 +36,10 @@
   --color-line: #e2d5b5;
   --color-rust: #c46f22;
   --color-muted: #5b6650;
+  --color-teal: #67bd9f;
+  --color-orange: #ff7900;
+  --color-maroon: #84110f;
+  --color-sand: #f4ebcd;
   --font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --font-heading: "TangoSans", "Satoshi", ui-sans-serif, sans-serif;
   --font-title: "Zodiak", Georgia, serif;

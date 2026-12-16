@@ -38,6 +38,22 @@ export const BACKDROPS = {
       "linear-gradient(180deg, rgb(252, 245, 230) 0%, rgb(250, 242, 213) 50.481%, rgb(255, 211, 150) 77.404%, rgb(255, 121, 0) 100%)",
     params: { iorDispersion: 0, frost: 0, amount: 48, seamlessness: 47 },
   },
+  // Confirm your email (16:755)
+  confirm: {
+    gradient:
+      "linear-gradient(180deg, rgb(255, 121, 0) 0%, rgb(219, 115, 21) 25%, rgb(198, 106, 22) 50%, rgb(219, 115, 21) 75%, rgb(255, 121, 0) 100%)",
+    params: { iorDispersion: 0, frost: 0, amount: 48, seamlessness: 47 },
+  },
+  // You're in! (16:795) and Have a good round (17:893)
+  teal: {
+    gradient: "#67bd9f",
+    params: { iorDispersion: 0, frost: 0, amount: 48, seamlessness: 47 },
+  },
+  // Home page (17:1020), account page (17:1056), leaderboards and settings
+  home: {
+    gradient: "#faf2d5",
+    params: { iorDispersion: 0, frost: 0, amount: 48, seamlessness: 47 },
+  },
 } as const;
 
 export type BackdropName = keyof typeof BACKDROPS;
@@ -59,9 +75,9 @@ export function Backdrop({ name }: { name: BackdropName }) {
     },
   ];
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0" style={{ backgroundImage: "base" in b ? b.base : b.gradient }}>
+    <div aria-hidden className="pointer-events-none fixed inset-0" style={{ background: "base" in b ? b.base : b.gradient }}>
       <ShaderEffect className="h-full w-full" shaders={shaders}>
-        <div className="h-dvh w-full" style={{ backgroundImage: b.gradient }} />
+        <div className="h-dvh w-full" style={{ background: b.gradient }} />
       </ShaderEffect>
     </div>
   );

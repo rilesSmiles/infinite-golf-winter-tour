@@ -50,7 +50,7 @@ async function Status({ params }: { params: Promise<{ round: string }> }) {
       photoUrl={photoUrl}
       lead="Someone from Infinite Golf is giving your scorecard a quick check. Your round goes up as soon as it's confirmed."
       checks="waiting"
-      footer={<TextLink tone="light" href="/me">Next &rarr;</TextLink>}
+      footer={<TextLink tone="light" href="/home">Next &rarr;</TextLink>}
     >
       {data.flag_reasons?.length > 0 && (
         <p className="mt-5 rounded-[12px] bg-cream px-3 py-2 text-[14px] leading-[1.4] text-forest">{data.flag_reasons.join(" ")}</p>
