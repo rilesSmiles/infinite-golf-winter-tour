@@ -4,11 +4,16 @@ import { useActionState } from "react";
 import { logIn, type ActionResult } from "@/app/actions/auth";
 import { FormError, GlassButton, TextLink, TourField } from "@/components/tour";
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
   const [state, action, pending] = useActionState<ActionResult | null, FormData>(logIn, null);
   return (
     <form action={action} className="mt-[25px] flex flex-1 flex-col">
       <input type="hidden" name="next" value={next ?? ""} />
+      {notice && (
+        <div className="mb-4">
+          <FormError>{notice}</FormError>
+        </div>
+      )}
       <div className="flex flex-col gap-[14px]">
         <TourField label="Email" type="email" name="email" autoComplete="email" placeholder="jordan@email.com" required />
         <TourField label="Password" type="password" name="password" autoComplete="current-password" required />

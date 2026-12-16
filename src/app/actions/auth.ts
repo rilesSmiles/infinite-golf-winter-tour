@@ -99,3 +99,16 @@ export async function requestReset(_: unknown, formData: FormData): Promise<Acti
   // Same answer whether or not the email has a profile, so emails can't be fished for.
   return { ok: true, checkEmail: true };
 }
+
+export async function setNewPassword(_: unknown, formData: FormData): Promise<ActionResult> {
+  if (!supabaseConfigured) return { ok: false, error: "Password reset isn't connected yet." };
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) return { ok: false, error: "Use at least 8 characters for your password." };
+  if (password !== String(formData.get("confirm") ?? "")) return { ok: false, error: "Those passwords don't match." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return { ok: false, error: "That reset link has expired. Ask for a new one and open it on this phone." };
+  }
+  redirect("/post");
+}

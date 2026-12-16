@@ -5,8 +5,13 @@ import { LoginForm } from "./login-form";
 export const metadata = { title: "Log in | Winter Tour 2027" };
 
 async function Form({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const { next } = await searchParams;
-  return <LoginForm next={typeof next === "string" ? next : "/post"} />;
+  const { next, link } = await searchParams;
+  return (
+    <LoginForm
+      next={typeof next === "string" ? next : "/post"}
+      notice={link === "expired" ? "That email link has expired or was already used. Log in below, or reset your password." : undefined}
+    />
+  );
 }
 
 /** Login Page (Figma 10:1468). */
