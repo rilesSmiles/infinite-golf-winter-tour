@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { logOut } from "@/app/actions/auth";
-import { AppScreen, PageTitle, PillButton } from "@/components/app";
+import { AppScreen, PageTitle, PillButton, PillLink, SectionLabel } from "@/components/app";
 import { TextLink } from "@/components/tour";
 import { requirePlayer } from "@/lib/session";
 import { EmailForm, NameForm, PasswordForm } from "./forms";
@@ -13,6 +13,15 @@ async function Settings() {
   const me = await requirePlayer("/me/settings");
   return (
     <>
+      {(me.memberStatus === "none" || me.memberStatus === "declined") && (
+        <section className="flex flex-col gap-[14px]">
+          <SectionLabel>Membership</SectionLabel>
+          <p className="text-[15px] leading-[1.45] text-muted">Members play for the Members&apos; Cup, with its own prize.</p>
+          <PillLink href="https://infinitegolf.ca/memberships-and-pricing#memberships" target="_blank" rel="noopener" variant="orange">
+            Become a member
+          </PillLink>
+        </section>
+      )}
       <NameForm me={me} />
       <EmailForm email={me.email} />
       <PasswordForm />

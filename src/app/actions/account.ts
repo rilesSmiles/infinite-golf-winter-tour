@@ -23,7 +23,7 @@ export async function updateBoardName(_: unknown, formData: FormData): Promise<A
   const lastInitial = String(formData.get("lastName") ?? "").trim().charAt(0).toUpperCase();
   const handle = String(formData.get("handle") ?? "").trim().replace(/^@/, "");
   if (!first) return { ok: false, error: "Add your first name." };
-  if (style === "name" && !lastInitial) return { ok: false, error: "Add your last name. Only the first letter shows." };
+  if (!lastInitial) return { ok: false, error: "Add your last name." };
   if (style === "instagram" && !/^[A-Za-z0-9._]{1,30}$/.test(handle)) return { ok: false, error: "Check your Instagram handle." };
   const { supabase, uid } = await signedIn();
   const { error } = await supabase
@@ -31,8 +31,7 @@ export async function updateBoardName(_: unknown, formData: FormData): Promise<A
     .update({
       display_style: style,
       first_name: first,
-      // Keep the saved last initial when switching to a handle, so switching back needs no retyping.
-      ...(style === "name" ? { last_initial: lastInitial } : {}),
+      last_initial: lastInitial,
       instagram_handle: style === "instagram" ? handle : null,
       display_name: style === "name" ? `${first} ${lastInitial}.` : `@${handle}`,
     })

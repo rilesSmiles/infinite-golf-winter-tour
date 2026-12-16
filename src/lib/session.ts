@@ -24,6 +24,17 @@ const PREVIEW: Me = {
   email: "jordan@email.com",
 };
 
+/** The viewer's membership status without forcing a login ("none" when logged out). */
+export async function viewerMemberStatus(): Promise<Me["memberStatus"]> {
+  if (!supabaseConfigured) return PREVIEW.memberStatus;
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const uid = claims?.claims?.sub;
+  if (!uid) return "none";
+  const { data: p } = await supabase.from("players").select("member_status").eq("id", uid).maybeSingle();
+  return p?.member_status ?? "none";
+}
+
 /** The logged-in player, or a redirect to log in. Preview data when Supabase isn't connected. */
 export async function requirePlayer(next: string): Promise<Me> {
   if (!supabaseConfigured) return PREVIEW;

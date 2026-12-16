@@ -28,6 +28,9 @@ const STATUS_NOTE: Record<Round["status"], string> = {
   hidden: "Hidden by staff",
 };
 
+/** Only confirmed members see the Members' Cup. */
+export const isMember = (status: Me["memberStatus"]) => status === "confirmed";
+
 export async function getPlayerOverview(me: Me): Promise<PlayerOverview> {
   const month = currentMonth();
   const ids = BOARDS.map((b) => b.id);
@@ -83,7 +86,7 @@ export async function getPlayerOverview(me: Me): Promise<PlayerOverview> {
       unit: b.unit,
       rows: standings[i],
       myRank: standings[i].find((s) => s.player.id === me.id)?.rank ?? null,
-    })),
+    })).filter((b) => b.id !== "members-cup" || isMember(me.memberStatus)),
     month,
   };
 }

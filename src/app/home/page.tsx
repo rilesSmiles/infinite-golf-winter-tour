@@ -28,12 +28,10 @@ async function Dashboard() {
   const o = await getPlayerOverview(me);
   const board = (id: string) => o.boards.find((b) => b.id === id)!;
   const tour = board("tour");
-  const small = o.boards.filter((b) => b.id === "iron-man" || b.id === "night-owl" || (b.id === "members-cup" && me.memberStatus === "confirmed"));
-  // Highlight the player's best spot among the smaller boards.
-  const ranked = small.filter((b) => b.myRank !== null);
-  const best = ranked.length ? ranked.reduce((a, b) => (b.myRank! < a.myRank! ? b : a)).id : null;
-
+  // Only the boards this player is actually on.
   const placed = o.boards.filter((b) => b.myRank !== null);
+  const small = placed.filter((b) => b.id !== "tour");
+  const best = small.length > 1 ? small.reduce((a, b) => (b.myRank! < a.myRank! ? b : a)).id : null;
   const shareText = placed.length
     ? `I'm ${placed.map((b) => `#${b.myRank} on ${SHORT_TITLE[b.id]}`).join(", ")} on the Infinite Golf Winter Tour. Come catch me:`
     : undefined;
@@ -57,15 +55,19 @@ async function Dashboard() {
           </div>
         </div>
 
-        <section className="flex flex-col gap-[14px]">
-          <SectionLabel>Your placements</SectionLabel>
-          <WidePlacement title="Winter Tour" sub={`${monthName(o.month)} course`} rank={tour.myRank} />
-          <div className="flex gap-2">
-            {small.map((b) => (
-              <SmallPlacement key={b.id} title={SHORT_TITLE[b.id]} rank={b.myRank} highlight={b.id === best} />
-            ))}
-          </div>
-        </section>
+        {placed.length > 0 && (
+          <section className="flex flex-col gap-[14px]">
+            <SectionLabel>Your placements</SectionLabel>
+            {tour.myRank !== null && <WidePlacement title="Winter Tour" sub={`${monthName(o.month)} course`} rank={tour.myRank} />}
+            {small.length > 0 && (
+              <div className="flex gap-2">
+                {small.map((b) => (
+                  <SmallPlacement key={b.id} title={SHORT_TITLE[b.id]} rank={b.myRank} highlight={b.id === best} />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="flex flex-col gap-3">
           <SectionLabel color="orange">Leaderboards</SectionLabel>

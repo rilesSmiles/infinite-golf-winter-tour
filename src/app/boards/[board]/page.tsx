@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppScreen, BoardRows, PageTitle, RankNumber, SectionLabel, standingDetail } from "@/components/app";
 import { getStandings } from "@/lib/data";
+import { isMember } from "@/lib/player-data";
+import { viewerMemberStatus } from "@/lib/session";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { BOARDS, MAJORS, TOUR, boardById, dateShort, type BoardId } from "@/lib/tour";
 
@@ -19,11 +21,11 @@ export async function generateMetadata({ params }: PageProps<"/boards/[board]">)
 }
 
 /** Tabs across the top: one board at a time instead of one endless list. */
-function BoardTabs({ active }: { active: BoardId }) {
+function BoardTabs({ active, member }: { active: BoardId; member: boolean }) {
   return (
     <nav aria-label="Leaderboards" className="-mx-[26px] overflow-x-auto px-[26px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <ul className="flex w-max gap-2">
-        {BOARDS.map((b) => {
+        {BOARDS.filter((b) => member || b.id !== "members-cup").map((b) => {
           const on = b.id === active;
           return (
             <li key={b.id}>
@@ -54,6 +56,7 @@ async function myId(): Promise<string | undefined> {
 async function Board({ boardId, searchParams }: { boardId: BoardId; searchParams: PageProps<"/boards/[board]">["searchParams"] }) {
   await connection();
   const board = boardById(boardId)!;
+  if (boardId === "members-cup" && !isMember(await viewerMemberStatus())) return null;
   const [rows, me, sp] = await Promise.all([getStandings(boardId), myId(), searchParams]);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const requested = Number(typeof sp.page === "string" ? sp.page : 1);
@@ -119,6 +122,14 @@ async function Board({ boardId, searchParams }: { boardId: BoardId; searchParams
 }
 
 /** All leaderboards, one tab per board, 10 players per page. */
+/** Tabs, checked against membership: non-members never see the Members' Cup. */
+async function MemberAwareTabs({ boardId }: { boardId: BoardId }) {
+  await connection();
+  const member = isMember(await viewerMemberStatus());
+  if (boardId === "members-cup" && !member) redirect("/boards/tour");
+  return <BoardTabs active={boardId} member={member} />;
+}
+
 export default async function BoardPage({ params, searchParams }: PageProps<"/boards/[board]">) {
   const board = boardById((await params).board);
   if (!board) notFound();
@@ -127,7 +138,9 @@ export default async function BoardPage({ params, searchParams }: PageProps<"/bo
     <AppScreen active="boards">
       <div className="mt-9 flex flex-col gap-5">
         <PageTitle>Leaderboards</PageTitle>
-        <BoardTabs active={board.id} />
+        <Suspense fallback={<div className="h-[40px]" />}>
+          <MemberAwareTabs boardId={board.id} />
+        </Suspense>
         <div className="flex flex-col gap-2">
           <SectionLabel color="orange">{board.title}</SectionLabel>
           <p className="text-[15px] leading-[1.45] text-muted">{board.blurb}</p>

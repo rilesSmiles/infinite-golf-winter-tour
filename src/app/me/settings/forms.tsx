@@ -38,9 +38,14 @@ export function NameForm({ me }: { me: Me }) {
         </OptionCard>
       </div>
       <TourField tone="light" label="First name" name="firstName" defaultValue={me.firstName} autoComplete="given-name" />
-      {style === "name" ? (
-        <TourField tone="light" label="Last name (only the first letter shows)" name="lastName" defaultValue={me.lastInitial} autoComplete="family-name" />
-      ) : (
+      <TourField
+        tone="light"
+        label={style === "name" ? "Last name (only the first letter shows)" : "Last name (staff only, not on the boards)"}
+        name="lastName"
+        defaultValue={me.lastInitial}
+        autoComplete="family-name"
+      />
+      {style === "instagram" && (
         <TourField tone="light" label="Instagram handle" name="handle" defaultValue={me.instagramHandle ? `@${me.instagramHandle}` : ""} placeholder="@yourhandle" autoCapitalize="none" />
       )}
       <Result state={state} ok="Saved. The boards show your new name now." />
