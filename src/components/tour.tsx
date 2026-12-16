@@ -175,12 +175,23 @@ export function TextButton({ tone = "dark", className = "", ...props }: Componen
 export function OptionCard({ selected, children, ...props }: ComponentProps<"input"> & { selected: boolean; children: ReactNode }) {
   return (
     <label
-      className={`flex w-full cursor-pointer rounded-[16px] bg-cream/90 p-4 text-[15px] font-medium text-forest ${
-        selected ? "border-2 border-[#ff7900]" : "border border-line"
+      className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[16px] p-4 text-[15px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cream ${
+        selected ? "border-2 border-[#ff7900] bg-[#ff7900] text-cream shadow-[0_4px_14px_rgba(255,121,0,0.35)]" : "border-2 border-forest/15 bg-cream/90 text-forest"
       }`}
     >
       <input type="radio" {...props} checked={selected} className="sr-only" />
-      {children}
+      <span>{children}</span>
+      {/* Radio dot: filled check when chosen, empty ring when not. */}
+      <span
+        aria-hidden
+        className={`flex size-[22px] shrink-0 items-center justify-center rounded-full border-2 ${selected ? "border-cream bg-cream" : "border-forest/35"}`}
+      >
+        {selected && (
+          <svg viewBox="0 0 16 16" className="size-[13px]" fill="none" stroke="#ff7900" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3.5 8.5l3 3 6-7" />
+          </svg>
+        )}
+      </span>
     </label>
   );
 }
