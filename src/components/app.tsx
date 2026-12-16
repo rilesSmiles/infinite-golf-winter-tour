@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FitHeading } from "./fit-text";
 import type { ComponentProps, ReactNode } from "react";
 import { Backdrop, type BackdropName } from "./backdrop";
 import { NavBar, type NavTab } from "./nav-bar";
@@ -43,7 +44,7 @@ export function SectionLabel({ color = "teal", children, className = "" }: { col
 
 export function PageTitle({ children, tone = "dark", className = "" }: { children: ReactNode; tone?: "dark" | "cream"; className?: string }) {
   return (
-    <h1 className={`font-heading text-[40px] leading-none ${tone === "dark" ? "text-forest" : "text-cream"} ${className}`}>{children}</h1>
+    <FitHeading className={`font-heading leading-none ${tone === "dark" ? "text-forest" : "text-cream"} ${className}`}>{children}</FitHeading>
   );
 }
 

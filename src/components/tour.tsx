@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FitHeading } from "./fit-text";
 import type { ComponentProps, ReactNode } from "react";
 import { Backdrop, type BackdropName } from "./backdrop";
 
@@ -96,7 +97,7 @@ export function HeadingGap({ size = "lg" }: { size?: "lg" | "md" }) {
 
 export function TourTitle({ tone = "dark", children, className = "" }: { tone?: Tone; children: ReactNode; className?: string }) {
   return (
-    <h1 className={`font-heading text-[40px] leading-none ${tone === "dark" ? "text-paper" : "text-forest"} ${className}`}>{children}</h1>
+    <FitHeading className={`font-heading leading-none ${tone === "dark" ? "text-paper" : "text-forest"} ${className}`}>{children}</FitHeading>
   );
 }
 

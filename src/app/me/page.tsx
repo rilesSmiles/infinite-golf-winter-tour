@@ -18,13 +18,17 @@ async function Profile() {
   const me = await requirePlayer("/me");
   const o = await getPlayerOverview(me);
   const placed = o.boards.filter((b) => b.myRank !== null);
-  const fullName = me.displayStyle === "instagram" ? me.displayName : `${me.firstName} ${me.lastInitial}.`.trim();
+  // Profile always leads with the player's name; a handle sits underneath.
+  const fullName = me.firstName ? `${me.firstName}${me.lastInitial ? ` ${me.lastInitial}.` : ""}` : me.displayName;
 
   return (
     <AppScreen active="me">
       <div className="mt-9 flex flex-col gap-[34px]">
         <div className="flex flex-col gap-2">
-          <PageTitle className="break-words">{fullName || "My profile"}</PageTitle>
+          <PageTitle>{fullName || "My profile"}</PageTitle>
+          {me.displayStyle === "instagram" && me.instagramHandle && (
+            <p className="font-sans text-[16px] leading-none font-medium tracking-[0.04em] text-fairway/70 uppercase">@{me.instagramHandle}</p>
+          )}
           {me.memberStatus === "pending" && <p className="text-[14px] text-muted">Membership waiting on a staff check.</p>}
           {me.memberStatus === "confirmed" && <p className="text-[14px] font-medium text-teal uppercase">Infinite Golf member</p>}
         </div>
