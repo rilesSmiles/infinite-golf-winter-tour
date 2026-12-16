@@ -24,7 +24,7 @@ async function Form() {
 /** Post a round: photo, details, processing (Figma 10:1501, 10:1543, 10:1583). */
 export default function Post() {
   return (
-    <Suspense fallback={<div className="min-h-dvh" />}>
+    <Suspense fallback={<div className="min-h-svh" />}>
       <Form />
     </Suspense>
   );

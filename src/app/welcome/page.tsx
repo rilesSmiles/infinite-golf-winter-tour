@@ -25,7 +25,7 @@ async function Hello() {
 
 export default function Welcome() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-teal" />}>
+    <Suspense fallback={<div className="min-h-svh bg-teal" />}>
       <Hello />
     </Suspense>
   );

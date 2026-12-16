@@ -48,7 +48,19 @@
 
 html,
 body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  touch-action: pan-x pan-y; /* no pinch or double-tap zoom; scrolling still works */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   background: var(--color-paper);
   color: var(--color-forest);
   font-family: var(--font-sans);
+}
+
+/* iOS zooms into any field under 16px when it's tapped. */
+input,
+select,
+textarea {
+  font-size: max(16px, 1em);
 }

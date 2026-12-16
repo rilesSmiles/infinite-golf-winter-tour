@@ -13,13 +13,13 @@ export function NavBar({ active, shareText }: { active?: NavTab; shareText?: str
   return (
     <nav
       aria-label="Winter Tour"
-      className="pointer-events-none fixed bottom-0 left-1/2 z-20 h-[161px] w-full max-w-[402px] -translate-x-1/2"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[calc(161px+env(safe-area-inset-bottom))]"
       style={{
         background:
-          "radial-gradient(ellipse 440px 161px at 50% 100%, rgba(22,48,15,1) 0%, rgba(22,48,15,0.514) 46%, rgba(22,48,15,0.103) 83%, rgba(22,48,15,0) 100%)",
+          "radial-gradient(ellipse max(110%,440px) 161px at 50% 100%, rgba(22,48,15,1) 0%, rgba(22,48,15,0.514) 46%, rgba(22,48,15,0.103) 83%, rgba(22,48,15,0) 100%)",
       }}
     >
-      <div className="pointer-events-auto absolute bottom-[max(44px,env(safe-area-inset-bottom))] left-1/2 flex h-[62px] w-[calc(100%-52px)] max-w-[350px] -translate-x-1/2 items-end justify-between">
+      <div className="pointer-events-auto absolute bottom-[calc(44px+env(safe-area-inset-bottom)*0.5)] left-1/2 flex h-[62px] w-[calc(100%-52px)] max-w-[350px] -translate-x-1/2 items-end justify-between">
         <Link href="/home" aria-label="Home" aria-current={active === "home" ? "page" : undefined} className={`${box(active === "home")} size-[50px] rounded-[9px]`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/nav-home.svg" alt="" width={27} height={29.67} />

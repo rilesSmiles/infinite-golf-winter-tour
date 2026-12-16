@@ -5,7 +5,7 @@ import { BOARDS, type BoardId, type Standing } from "@/lib/tour";
 /** Phone-width page shell. Fills the phone; centred card on bigger screens. */
 export function Screen({ children }: { children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col gap-4 bg-white p-5 sm:my-8 sm:min-h-0 sm:rounded-[32px] sm:border sm:border-line">
+    <main className="mx-auto flex min-h-svh w-full max-w-[480px] flex-col gap-4 bg-white p-5 sm:my-8 sm:min-h-0 sm:rounded-[32px] sm:border sm:border-line">
       {children}
     </main>
   );

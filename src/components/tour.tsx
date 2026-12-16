@@ -26,7 +26,7 @@ export function TourScreen({
   return (
     <>
       <Backdrop name={backdrop} />
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[402px] flex-col px-[38px] pt-[38px] pb-[66px]">
+      <main className="relative mx-auto flex min-h-svh w-full max-w-[480px] flex-col px-[38px] pt-[calc(38px+env(safe-area-inset-top))] pb-[calc(66px+env(safe-area-inset-bottom))]">
         {showHeader && <TourHeader color={headerColor} />}
         {progress && <TourProgress step={progress} color={progressColor} />}
         {children}
@@ -91,7 +91,7 @@ export function TourProgress({ step, color = "teal" }: { step: ProgressStep; col
 
 /** Space between the header and the screen's heading (159px on the 874px-tall frames). */
 export function HeadingGap({ size = "lg" }: { size?: "lg" | "md" }) {
-  return <div aria-hidden className={size === "lg" ? "h-[clamp(48px,18dvh,159px)] shrink-0" : "h-[clamp(40px,8.5dvh,73px)] shrink-0"} />;
+  return <div aria-hidden className={size === "lg" ? "h-[clamp(48px,18svh,159px)] shrink-0" : "h-[clamp(40px,8.5svh,73px)] shrink-0"} />;
 }
 
 export function TourTitle({ tone = "dark", children, className = "" }: { tone?: Tone; children: ReactNode; className?: string }) {
@@ -106,7 +106,7 @@ export function TourLead({ tone = "dark", children, className = "" }: { tone?: T
 
 const fieldLabel = (tone: Tone) => `text-[13px] font-medium uppercase ${tone === "dark" ? "text-paper" : "text-forest"}`;
 const fieldBox = (tone: Tone) =>
-  `w-full rounded-[12px] border bg-paper/60 px-[14px] py-[13px] text-[15px] text-forest outline-none placeholder:text-forest/50 focus:border-[#ff7900] ${
+  `w-full rounded-[12px] border bg-paper/60 px-[14px] py-[12px] text-[16px] text-forest outline-none placeholder:text-forest/50 focus:border-[#ff7900] ${
     tone === "dark" ? "border-paper" : "border-fairway/45"
   }`;
 

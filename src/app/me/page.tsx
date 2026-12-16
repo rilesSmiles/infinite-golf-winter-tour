@@ -86,7 +86,7 @@ async function Profile() {
 
 export default function Me() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-cream" />}>
+    <Suspense fallback={<div className="min-h-svh bg-cream" />}>
       <Profile />
     </Suspense>
   );

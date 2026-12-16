@@ -5,7 +5,7 @@ import { SolidButtonLink, TourScreen } from "@/components/tour";
 export default function Home() {
   return (
     <TourScreen backdrop="opening" showHeader={false}>
-      <div className="flex flex-1 flex-col items-center justify-between gap-[clamp(40px,10dvh,144px)] pt-[34px]">
+      <div className="flex flex-1 flex-col items-center justify-between gap-[clamp(40px,10svh,144px)] pt-[34px]">
         <div className="flex flex-col items-center">
           <Image src="/brand/logo-mark.svg" alt="" width={62} height={67} priority unoptimized />
           <h1 className="mt-2 text-center whitespace-nowrap">

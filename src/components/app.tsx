@@ -25,7 +25,7 @@ export function AppScreen({
   return (
     <>
       <Backdrop name={backdrop} />
-      <main className="relative mx-auto flex min-h-dvh w-full max-w-[402px] flex-col px-[26px] pt-[38px] pb-[190px]">
+      <main className="relative mx-auto flex min-h-svh w-full max-w-[480px] flex-col px-[26px] pt-[calc(38px+env(safe-area-inset-top))] pb-[190px]">
         <TourHeader color={headerColor} />
         {children}
       </main>

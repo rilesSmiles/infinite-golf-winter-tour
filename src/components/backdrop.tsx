@@ -77,7 +77,7 @@ export function Backdrop({ name }: { name: BackdropName }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0" style={{ background: "base" in b ? b.base : b.gradient }}>
       <ShaderEffect className="h-full w-full" shaders={shaders}>
-        <div className="h-dvh w-full" style={{ background: b.gradient }} />
+        <div className="h-lvh w-full" style={{ background: b.gradient }} />
       </ShaderEffect>
     </div>
   );

@@ -43,7 +43,7 @@ async function Boards() {
 
 export default function TV() {
   return (
-    <div className="flex h-dvh flex-col gap-8 bg-fairway px-24 py-16 text-paper">
+    <div className="flex h-svh flex-col gap-8 bg-fairway px-24 py-16 text-paper">
       <div className="flex items-center justify-between text-[20px]">
         <p className="tracking-[3px] text-rust uppercase">Infinite Golf · Winter Tour 2027</p>
         <p>Post your round: scan the QR code in your bay</p>

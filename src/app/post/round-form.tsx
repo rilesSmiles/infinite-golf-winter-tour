@@ -138,7 +138,7 @@ export function RoundForm({ courses, today, yesterday }: { courses: { id: number
         <button type="button" onClick={() => setStep("photo")} className="mt-[21px] self-start py-[6px] text-[14px] font-medium text-orange">
           &larr; Back
         </button>
-        <div aria-hidden className="h-[clamp(12px,2.5dvh,20px)] shrink-0" />
+        <div aria-hidden className="h-[clamp(12px,2.5svh,20px)] shrink-0" />
         <TourTitle tone="light">
           Tell us alllll
           <br />
@@ -164,7 +164,7 @@ export function RoundForm({ courses, today, yesterday }: { courses: { id: number
               value={score}
               onChange={(e) => setScore(e.target.value)}
               placeholder={holes === 18 ? "71" : "36"}
-              className="w-full rounded-[12px] border border-fairway/45 bg-paper/60 px-[14px] py-[13px] text-[15px] text-forest outline-none placeholder:text-forest/40 focus:border-[#ff7900]"
+              className="w-full rounded-[12px] border border-fairway/45 bg-paper/60 px-[14px] py-[12px] text-[16px] text-forest outline-none placeholder:text-forest/40 focus:border-[#ff7900]"
             />
           </label>
           <TourSelect label="Date played" value={day} onChange={(e) => setDay(e.target.value)}>

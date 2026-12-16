@@ -100,7 +100,7 @@ async function Dashboard() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-cream" />}>
+    <Suspense fallback={<div className="min-h-svh bg-cream" />}>
       <Dashboard />
     </Suspense>
   );

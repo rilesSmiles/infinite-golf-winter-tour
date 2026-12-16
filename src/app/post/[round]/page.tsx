@@ -61,7 +61,7 @@ async function Status({ params }: { params: Promise<{ round: string }> }) {
 
 export default function RoundStatus({ params }: PageProps<"/post/[round]">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh" />}>
+    <Suspense fallback={<div className="min-h-svh" />}>
       <Status params={params} />
     </Suspense>
   );
