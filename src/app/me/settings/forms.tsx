@@ -27,11 +27,13 @@ export function NameForm({ me }: { me: Me }) {
   return (
     <form action={action} className="flex flex-col gap-[14px]">
       <SectionLabel>On the boards</SectionLabel>
+      {/* The choice travels in a hidden field: React resets the form after saving, which can unset the radios. */}
+      <input type="hidden" name="style" value={style} />
       <div className="flex flex-col gap-2" role="radiogroup" aria-label="How your name shows">
-        <OptionCard name="style" value="name" selected={style === "name"} onChange={() => setStyle("name")}>
+        <OptionCard name="styleChoice" value="name" selected={style === "name"} onChange={() => setStyle("name")}>
           First name and last initial
         </OptionCard>
-        <OptionCard name="style" value="instagram" selected={style === "instagram"} onChange={() => setStyle("instagram")}>
+        <OptionCard name="styleChoice" value="instagram" selected={style === "instagram"} onChange={() => setStyle("instagram")}>
           Instagram handle
         </OptionCard>
       </div>

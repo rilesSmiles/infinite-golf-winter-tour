@@ -31,7 +31,8 @@ export async function updateBoardName(_: unknown, formData: FormData): Promise<A
     .update({
       display_style: style,
       first_name: first,
-      last_initial: style === "name" ? lastInitial : null,
+      // Keep the saved last initial when switching to a handle, so switching back needs no retyping.
+      ...(style === "name" ? { last_initial: lastInitial } : {}),
       instagram_handle: style === "instagram" ? handle : null,
       display_name: style === "name" ? `${first} ${lastInitial}.` : `@${handle}`,
     })

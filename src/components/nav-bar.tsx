@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { ShareButton } from "./share-button";
 
 export type NavTab = "home" | "boards" | "post" | "me";
@@ -9,11 +10,36 @@ const box = (on: boolean) =>
   `relative flex shrink-0 items-center justify-center border border-cream ${on ? "bg-orange" : "bg-cream/56 backdrop-blur-[2px]"}`;
 
 /** Bottom nav (Figma "Frame 4", 17:934): home, leaderboards, post a round, profile, share. */
+/** True while a text field has focus, i.e. the phone keyboard is likely open. */
+function useTyping() {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLTextAreaElement ||
+      el instanceof HTMLSelectElement ||
+      (el instanceof HTMLInputElement && !["radio", "checkbox", "button", "submit", "file", "range"].includes(el.type));
+    const onIn = (e: FocusEvent) => isField(e.target) && setTyping(true);
+    const onOut = () => setTimeout(() => setTyping(isField(document.activeElement)), 50);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => {
+      document.removeEventListener("focusin", onIn);
+      document.removeEventListener("focusout", onOut);
+    };
+  }, []);
+  return typing;
+}
+
 export function NavBar({ active, shareText }: { active?: NavTab; shareText?: string }) {
+  // iOS lifts fixed elements above the keyboard, so tuck the nav away while someone types.
+  const typing = useTyping();
   return (
     <nav
       aria-label="Winter Tour"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[calc(161px+env(safe-area-inset-bottom))]"
+      aria-hidden={typing || undefined}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[calc(161px+env(safe-area-inset-bottom))] transition-[opacity,transform] duration-150 ${
+        typing ? "invisible translate-y-full opacity-0" : ""
+      }`}
       style={{
         background:
           "radial-gradient(ellipse max(110%,440px) 161px at 50% 100%, rgba(22,48,15,1) 0%, rgba(22,48,15,0.514) 46%, rgba(22,48,15,0.103) 83%, rgba(22,48,15,0) 100%)",
