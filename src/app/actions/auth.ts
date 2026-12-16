@@ -52,6 +52,10 @@ export async function signUp(input: SignUpInput): Promise<ActionResult> {
     const taken = /registered|exists/i.test(error.message);
     return { ok: false, error: taken ? "There's already a profile with that email. Log in instead." : error.message };
   }
+  // Supabase hides whether an email is taken: a repeat sign-up comes back with no identities and no email is sent.
+  if (data.user && data.user.identities?.length === 0) {
+    return { ok: false, error: "There's already a profile with that email. Log in instead, or reset your password." };
+  }
   if (input.newsletter) await addToNewsletterSheet(first, input.email.trim(), handle);
   return { ok: true, checkEmail: !data.session };
 }
